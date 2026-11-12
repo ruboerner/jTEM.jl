@@ -81,6 +81,11 @@ NUMA node and physical core IDs with `lscpu -e=CPU,CORE,SOCKET,NODE` and adapt t
 mapping if needed to avoid placing ranks on sibling hardware threads. The
 script sets Julia, OpenMP, and OpenBLAS to one thread per rank.
 
+From the `example/` directory, run `julia --project=.. ex_fwd_3d.jl` to compute
+and print a synthetic transient response at one receiver over a uniform
+halfspace. The forward example uses the mesh and model settings from
+`config/config_3d_frac.yaml`.
+
 ## Production Run Folder
 
 Keep the jTEM clone as the Julia project and create a separate folder for each inversion. For example:
