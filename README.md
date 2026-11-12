@@ -53,7 +53,12 @@ using jTEM
 
 ## Example Driver
 
-This example inverts synthetic transient electromagnetic data from a fracture zone embedded in a uniform halfspace. Run the driver from the example directory:
+This example inverts synthetic transient electromagnetic data from a fracture zone embedded in a uniform halfspace.
+
+**Memory requirement.** Peak memory usage exceeds 600 GB. Run the example on
+a machine with at least 1 TB of RAM.
+
+Run the driver from the example directory:
 
 ```bash
 cd example
