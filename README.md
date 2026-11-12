@@ -34,7 +34,7 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/ruboerner/jTEM.jl.git
-cd jTEM
+cd jTEM.jl
 ```
 
 From the clone root, instantiate the project:
