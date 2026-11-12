@@ -1,0 +1,47 @@
+experiment: 
+  name: "fracture"
+  description: "Inversion of synthetic data."
+  date: 2026-08-19
+
+mesh:
+  filename: "meshes/parametermesh.msh"
+
+fe:
+  order: 1
+
+parallel:
+  nprocs: 16
+
+inversion: 
+  lambda: 1.0
+  max_GN_iterations: 40
+  atol: 1e-3
+  btol: 1e-3
+  max_LSQR_iterations: 300
+  lambda_threshold: 1e-2
+  alpha_min: 1e-4
+  sanity_checks: false
+  stall_tol_chi2: 1e-3
+  stall_tol_obj: 1e-4
+  stall_patience: 3
+
+mref:
+  air: 1e-8
+  background: 1e-2
+
+data:
+    filename: "data/synthdata_fracture.jld2"
+    type: "dBzdt"
+    abs_error: 1e-8
+    rel_error: 1e-2
+
+rba:
+    m: 32
+    w: 52
+    scaling: 1e-3
+    real: false
+
+output:
+    vtk_filename: "vtk/3d_frac_model"
+    results_filename: "results/3d_frac.jld2"
+

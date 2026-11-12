@@ -18,7 +18,7 @@ The focus is on **algorithmic structure and scalability**, not production robust
 - `src/FE/` sets up the 3D Nedelec/Hcurl space and assembles the forward, observation, and regularization operators.
 - `src/RBA/` loads the poles and coefficients for the rational approximation. `src/VAR/` defines the model and data types, and `src/UTIL/` provides model, data, and Jacobian helpers.
 - `src/MPI/` assigns poles to MPI ranks, manages rank-local MUMPS factorizations, and runs the Gauss-Newton inversion. `src/VIZ/` writes VTU snapshots.
-- `driver/ex_inv_3d.jl` is the example entry point. Its YAML configuration and example inputs live under `driver/`.
+- `example/ex_inv_3d.jl` is the example entry point. Its YAML configuration, synthetic data, and mesh live under `example/`.
 
 ---
 
@@ -53,10 +53,11 @@ using jTEM
 
 ## Example Driver
 
-The active inversion root is the 3D MPI driver:
+This example inverts synthetic transient electromagnetic data from a fracture zone embedded in a uniform halfspace. Run the driver from the example directory:
 
 ```bash
-cd driver
+cd example
+mkdir -p results vtk
 julia --project=.. ex_inv_3d.jl
 ```
 
@@ -67,8 +68,8 @@ Keep the jTEM clone as the Julia project and create a separate folder for each i
 ```text
 /work/software/jTEM/                    # clone containing Project.toml
 /work/runs/survey01/
-├── ex_inv_3d_copy.jl                   # copy of driver/ex_inv_3d.jl
-├── config/config_3d_2x2_01.yaml        # start with the example YAML
+├── ex_inv_3d_copy.jl                   # copy of example/ex_inv_3d.jl
+├── config/config_3d_frac.yaml          # start with the example YAML
 ├── meshes/survey.msh
 ├── data/observations.jld2
 ├── results/                           # create before running

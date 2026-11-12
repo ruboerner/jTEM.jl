@@ -10,6 +10,8 @@ JuliaLocalPreferences.toml
 /vtk/
 /driver/results/
 /driver/vtk/
+/example/results/
+/example/vtk/
 
 # macOS metadata
 .DS_Store
