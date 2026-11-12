@@ -61,6 +61,21 @@ mkdir -p results vtk
 julia --project=.. ex_inv_3d.jl
 ```
 
+For a 16-rank run, `example/start.sh` shows how to place four MPI ranks per
+NUMA node and pin each rank to a separate physical core. From the repository root:
+
+```bash
+cd example
+mkdir -p results vtk
+./start.sh
+```
+
+The launcher uses Open MPI and Linux `taskset`. Its CPU mapping assumes a
+single host with four NUMA nodes and a specific CPU numbering scheme. Check the
+NUMA node and physical core IDs with `lscpu -e=CPU,CORE,SOCKET,NODE` and adapt the
+mapping if needed to avoid placing ranks on sibling hardware threads. The
+script sets Julia, OpenMP, and OpenBLAS to one thread per rank.
+
 ## Production Run Folder
 
 Keep the jTEM clone as the Julia project and create a separate folder for each inversion. For example:
