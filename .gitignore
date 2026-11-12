@@ -1,0 +1,15 @@
+# Julia coverage, allocation logs, and machine-specific preferences
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+LocalPreferences.toml
+JuliaLocalPreferences.toml
+
+# Generated inversion results and ParaView output
+/results/
+/vtk/
+/driver/results/
+/driver/vtk/
+
+# macOS metadata
+.DS_Store
