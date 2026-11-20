@@ -6,7 +6,12 @@ module UTIL
 
 using Random
 using SparseArrays
+using LinearAlgebra: ⋅
 using JLD2: load
+
+using Gridap: CellField, Measure, ReferenceFE, lagrangian, ∫
+using Gridap.CellData: get_cell_quadrature, get_data
+using Gridap.FESpaces: FEFunction, TestFESpace, assemble_matrix
 
 using ..VAR: parametrization
 using ..FE: get_element_mass_matrix_times_vector
@@ -110,6 +115,46 @@ function get_G(fem, S, m::parametrization)
     G = [get_element_mass_matrix_times_vector(u, fem, m.active) * D
          for u in eachcol(S)]
     return G
+end
+
+"""
+    get_B(fem, S, m::parametrization)
+
+Assemble the log-conductivity sensitivity matrices for the pole solutions in
+the columns of `S` using the weak form on the active cells. The scalar
+perturbation space has one degree of freedom per active cell.
+
+Return a vector of sparse `ComplexF64` matrices, one per pole, with size
+`(fem.n_dofs, length(m.active))` and columns ordered by `m.active`.
+The real and imaginary parts are assembled separately. The matrices represent
+the same sensitivity right-hand sides as [`get_G`](@ref).
+"""
+function get_B(fem, S, m::parametrization)
+    active = unique(m.active)
+    Ωactive = view(fem.Ω, active)
+    reffe_m = ReferenceFE(lagrangian, Float64, 0)
+    Qh = TestFESpace(Ωactive, reffe_m; conformity=:L2)
+    quadrature = get_data(get_cell_quadrature(fem.dΩ))
+    dΩactive = Measure(Ωactive, view(quadrature, active))
+    σ = CellField(exp.(m.m), fem.Ω)
+
+    B = Vector{SparseMatrixCSC{ComplexF64,Int}}(undef, size(S, 2))
+    for (pole, solution) in enumerate(eachcol(S))
+        gr = FEFunction(fem.U, real.(solution))
+        gi = FEFunction(fem.U, imag.(solution))
+
+        br(δm, w) = ∫(σ * δm * (gr ⋅ w)) * dΩactive
+        bi(δm, w) = ∫(σ * δm * (gi ⋅ w)) * dΩactive
+
+        Br = assemble_matrix(br, Qh, fem.V)
+        Bi = assemble_matrix(bi, Qh, fem.V)
+        B[pole] = complex.(Br, Bi)
+    end
+    if length(active) != length(m.active)
+        columns = Int.(indexin(m.active, active))
+        return [matrix[:, columns] for matrix in B]
+    end
+    return B
 end
 
 """

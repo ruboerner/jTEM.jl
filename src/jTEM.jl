@@ -65,6 +65,7 @@ end
 
 @publish UTIL residual
 @publish UTIL get_G
+@publish UTIL get_B
 @publish UTIL update_active_model
 @publish UTIL make_model
 @publish UTIL get_data_from_jld2
