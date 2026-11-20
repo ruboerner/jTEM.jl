@@ -10,6 +10,7 @@ support active-cell inversion and sensitivity calculations.
 module FE
 
 using Gridap
+using Gridap.Arrays: array_cache, getindex!
 using Gridap.Geometry
 using Gridap.FESpaces
 
@@ -52,7 +53,7 @@ mutable struct FEMproblem{TU,TV,TΩ,TDΩ,TDU,TDV,TCM,TL2G,TFL,TFG}
 end
 
 """
-    FE_setup(mesh; order=1)
+    FE_setup(mesh; order=1, precompute_cell_matrices=false)
 
 Construct a [`FEMproblem`](@ref) on a 3D Gridap mesh using a Float64 Nédélec
 reference element of the supplied `order` and H(curl) conformity.
@@ -65,8 +66,12 @@ Return the trial and test spaces together with their bases, cell and free-DOF
 counts, unweighted element mass matrices for `∫ v ⋅ u`, local-to-global
 maps, and per-cell lists of free local and global degrees of freedom.
 These caches are used by [`get_element_mass_matrix_times_vector`](@ref).
+
+Set `precompute_cell_matrices=true` to evaluate and store each element mass
+matrix during setup for reuse across poles and conductivity models. By default
+the element mass matrices are evaluated on demand.
 """
-function FE_setup(mesh; order=1)
+function FE_setup(mesh; order=1, precompute_cell_matrices::Bool=false)
     reffe = ReferenceFE(nedelec, Float64, order)
     V = TestFESpace(
         mesh, reffe,
@@ -97,9 +102,31 @@ function FE_setup(mesh; order=1)
         free_local_dofs[ci], free_global_dofs[ci] = get_l2g(ci, l2g)
     end
 
-    return FEMproblem(
+    fem = FEMproblem(
         U, V, Ω, dΩ, n_dofs, n_cells, du, dv,
         cell_mats, l2g, free_local_dofs, free_global_dofs)
+    return precompute_cell_matrices ? materialize_cell_matrices(fem) : fem
+end
+
+"""
+    materialize_cell_matrices(fem::FEMproblem)
+
+Return a finite-element problem with a stored copy of each unweighted element
+mass matrix. The returned problem shares the spaces, quadrature, and DOF
+maps with `fem`. Use it with `get_G` to reuse the matrices across poles and
+conductivity models on the same mesh.
+"""
+function materialize_cell_matrices(fem::FEMproblem)
+    cache = array_cache(fem.cell_mats)
+    # Copy each matrix because getindex! can reuse its working buffer.
+    cell_mats = [copy(getindex!(cache, fem.cell_mats, i))
+                 for i in eachindex(fem.cell_mats)]
+
+    return FEMproblem(
+        fem.U, fem.V, fem.Ω, fem.dΩ, fem.n_dofs, fem.n_cells,
+        fem.du, fem.dv, cell_mats, fem.l2g,
+        fem.free_local_dofs, fem.free_global_dofs,
+    )
 end
 
 include("assemble.jl")

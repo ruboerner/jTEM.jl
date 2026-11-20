@@ -42,6 +42,7 @@ end
 
 @publish FE FEMproblem
 @publish FE FE_setup
+@publish FE materialize_cell_matrices
 
 @publish FE find_active_tets_indices
 @publish FE find_active_tets_indices_inner
