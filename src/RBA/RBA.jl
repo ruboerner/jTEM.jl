@@ -44,6 +44,31 @@ function get_poles(; scaling=1e-3, w=52, m=32)
 end
 
 """
+    get_new_poles(; m=32, w=52, scaling=1e-3, ndec=3)
+
+Load rational-approximation poles and residues from `poles/rat_d{ndec}_m{m}_w{w}.jld2`,
+with `m` padded to two digits. Select an available combination of total pole
+count `m`, weight `w`, and number of decades `ndec`.
+
+Return `(xi, res)` as a pole vector and a pole-by-time residue matrix. The
+files already contain one pole per conjugate pair and its corresponding
+residue row. A positive `scaling = s` divides both arrays by `s` and maps the
+stored time window `[10^(-ndec), 1]` to `[s * 10^(-ndec), s]`.
+"""
+function get_new_poles(; m=32, w=52, scaling=1e-3, ndec=3)
+    scaling isa Real && isfinite(scaling) && scaling > 0 ||
+        throw(ArgumentError("scaling must be a positive finite real number"))
+
+    pole_count = lpad(string(m), 2, '0')
+    filename = "rat_d$(ndec)_m$(pole_count)_w$(w).jld2"
+    path = joinpath(@__DIR__, "poles", filename)
+    isfile(path) || throw(ArgumentError("No RBA coefficient file found for $filename"))
+
+    coefficients = load(path)
+    return coefficients["xi"] ./ scaling, coefficients["res"] ./ scaling
+end
+
+"""
     get_poles_zolo(; m=32, scaling=1e-3)
 
 Load poles and residues from `zolo{m}.jld2` in the module's source directory.

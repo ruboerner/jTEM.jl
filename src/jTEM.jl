@@ -38,6 +38,7 @@ macro publish(mod,name)
 end
 
 @publish RBA get_poles
+@publish RBA get_new_poles
 @publish RBA get_poles_zolo
 
 @publish FE FEMproblem
