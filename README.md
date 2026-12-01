@@ -1,3 +1,5 @@
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24720874.svg)](https://doi.org/10.5281/zenodo.24720874)
+
 # jTEM
 
 **jTEM** is a proof-of-concept implementation of a 3D time-domain electromagnetic (TEM) inversion framework in Julia.
